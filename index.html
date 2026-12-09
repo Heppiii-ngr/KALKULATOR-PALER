@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="Kalkulator jumlah karton, palet penuh, dan sisa karton.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Kalkulator Karton & Palet</title>
+<style>
+:root{color-scheme:light;--green:#166534;--bg:#f3f6f3;--card:#fff;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17221a}
+main{max-width:520px;margin:auto;padding:22px 16px 36px}
+header{background:linear-gradient(135deg,#14532d,#15803d);color:white;padding:24px 20px;border-radius:22px;margin-bottom:18px}
+h1{font-size:23px;margin:0 0 6px}header p{margin:0;color:#dcfce7;font-size:14px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #1020100b}
+label{display:block;font-size:14px;font-weight:650;margin:0 0 8px}
+input{width:100%;padding:15px;border:1px solid #cbd5cf;border-radius:12px;font-size:20px;font-weight:650;outline:none}
+input:focus{border-color:var(--green);box-shadow:0 0 0 3px #16a34a20}
+.field{margin:0 0 17px}.result{text-align:center;background:#f0fdf4;border:1px solid #bbf7d0}
+.kicker{font-size:12px;letter-spacing:.08em;color:#55715d;font-weight:750}
+.big{font-size:48px;line-height:1.15;color:var(--green);font-weight:800;margin:5px 0}
+.sub{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tile{background:#f8faf8;border-radius:14px;padding:15px;text-align:center}
+.tile small{display:block;color:var(--muted);font-size:12px}.tile strong{display:block;font-size:32px;margin:3px 0}
+.details{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #e5e7eb;font-size:14px}
+button{width:100%;padding:13px;border:0;border-radius:12px;background:#e2e8e4;color:#1f2937;font-size:15px;font-weight:700}
+.note{font-size:13px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#718078;font-size:12px;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>📦 Kalkulator Karton & Palet</h1><p>Hitung palet penuh dan sisa karton dengan cepat.</p></header>
+<section class="card">
+  <div class="field"><label for="cartons">Jumlah karton datang</label><input id="cartons" type="number" min="0" step="1" inputmode="numeric" value="732"></div>
+  <div class="field"><label for="capacity">Kapasitas karton per palet</label><input id="capacity" type="number" min="1" step="1" inputmode="numeric" value="60"></div>
+  <button id="reset" type="button">Reset contoh</button>
+</section>
+<section class="card result" aria-live="polite">
+  <div class="kicker">TOTAL KEBUTUHAN PALET</div>
+  <div class="big" id="totalPallets">13 palet</div>
+  <div class="sub" id="palletBreakdown">12 palet penuh + 1 palet sisa</div>
+  <div class="grid">
+    <div class="tile"><small>Palet penuh</small><strong id="full">12</strong><small id="fullDetail">720 karton</small></div>
+    <div class="tile"><small>Sisa karton</small><strong id="remainder">12</strong><small id="remainderDetail">Tidak genap 1 palet</small></div>
+  </div>
+  <div style="margin-top:15px;text-align:left">
+    <div class="details"><span>Total karton</span><b id="totalCartons">732 karton</b></div>
+    <div class="details"><span>Kapasitas per palet</span><b id="capacityDetail">60 karton</b></div>
+  </div>
+</section>
+<p class="note">Catatan: sisa karton tetap dihitung sebagai 1 palet tambahan jika jumlahnya belum memenuhi kapasitas satu palet.</p>
+<footer>Bisa digunakan offline setelah aplikasi dibuka dan tersimpan.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('id-ID');
+function calculate(){
+ const total=Math.max(0,Math.floor(Number($('cartons').value)||0));
+ const cap=Math.floor(Number($('capacity').value)||0);
+ if(cap<1){
+  $('totalPallets').textContent='—';$('palletBreakdown').textContent='Isi kapasitas palet minimal 1 karton';
+  $('full').textContent='—';$('remainder').textContent='—';$('fullDetail').textContent='';$('remainderDetail').textContent='';
+ }else{
+  const full=Math.floor(total/cap),rem=total%cap,pallets=full+(rem?1:0);
+  $('totalPallets').textContent=fmt(pallets)+' palet';
+  $('palletBreakdown').textContent=fmt(full)+' palet penuh'+(rem?' + 1 palet tidak penuh':' (tanpa sisa)');
+  $('full').textContent=fmt(full);$('remainder').textContent=fmt(rem);
+  $('fullDetail').textContent=fmt(full*cap)+' karton';
+  $('remainderDetail').textContent=rem?'Tidak genap 1 palet':'Tidak ada sisa';
+ }
+ $('totalCartons').textContent=fmt(total)+' karton';
+ $('capacityDetail').textContent=cap>0?fmt(cap)+' karton':'—';
+}
+$('cartons').addEventListener('input',calculate);
+$('capacity').addEventListener('input',calculate);
+$('reset').addEventListener('click',()=>{$('cartons').value=732;$('capacity').value=60;calculate()});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+calculate();
+</script>
+</body></html>
